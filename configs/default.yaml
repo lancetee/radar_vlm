@@ -1,0 +1,52 @@
+# RadarMod-CLIP 默认配置（单卡 24G）
+data:
+  tfi_dir: "./toy_tfi"          # 时频图目录，png / jpg / npy 均可
+  label_csv: "./toy_labels.csv" # fname,class,snr_db
+  img_size: 224
+  in_channels: 1                # 灰度 TFI；若为 3 通道伪彩改 3 并关掉灰度分支
+  num_classes: 8
+  snr_key: "snr_db"             # 用于 SNR 分桶评测
+  val_ratio: 0.15
+  test_ratio: 0.15
+  seed: 42
+
+model:
+  vision:
+    name: "vit_s"               # vit_s | rbvit(桩，需自行接入权重)
+    patch_size: 16
+    embed_dim: 384
+    depth: 12
+    num_heads: 6
+    proj_dim: 256
+    freeze_epochs: 5            # >0 时先冻结视觉塔只训投影/文本/解码
+    grad_ckpt: true
+  text:
+    name: "distilbert"          # distilbert | tiny(随机词表，冒烟用)
+    proj_dim: 256
+    max_len: 64
+  decoder:
+    hidden_dim: 256
+    num_layers: 4
+    num_heads: 8
+    vocab_size: null            # null=沿用 text 词表大小
+    max_gen_len: 40
+    gate_tau: 0.25              # 图文相似度低于此值 → 拒识
+
+train:
+  epochs: 40
+  warmup_epochs: 3
+  batch_per_gpu: 64
+  lr: 3.0e-4
+  weight_decay: 0.05
+  amp: "bf16"                  # bf16 | fp16 | fp32
+  grad_accum: 1
+  loss:
+    itc: 1.0
+    itg: 1.0
+    itc_before_itg: true        # 先单独暖对比塔
+    temperature: 0.07
+  save_every: 5
+
+eval:
+  few_shot: [1, 5, 10]
+  snr_bins: [-10, -6, 0, 10]

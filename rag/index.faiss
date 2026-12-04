@@ -1,0 +1,1 @@
+numpy fallback: embeddings are stored in index.faiss.npy

@@ -1,0 +1,11 @@
+{
+  "train_types": [
+    "BPSK",
+    "FA",
+    "FS",
+    "FSK",
+    "LFM",
+    "MFW",
+    "NS"
+  ]
+}
